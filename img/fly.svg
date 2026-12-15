@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Wing joints in viewBox units: wing-left (25, 28), wing-right (39, 28). -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <g fill="none">
+      <path stroke="#fff1cc" stroke-width="6" d="M24 28 13 21 10 14 M23 33 11 30 5 33 M26 44 18 52 16 58 M40 28 51 21 54 14 M41 33 53 30 59 33 M38 44 46 52 48 58"/>
+      <path stroke="#241e32" stroke-width="3.5" d="M24 28 13 21 10 14 M23 33 11 30 5 33 M26 44 18 52 16 58 M40 28 51 21 54 14 M41 33 53 30 59 33 M38 44 46 52 48 58"/>
+    </g>
+    <path fill="#241e32" stroke="#fff1cc" stroke-width="2.5" d="M32 7C16 7 16 18 21 24Q16 31 20 39C20 51 26 60 32 60S44 51 44 39Q48 31 43 24C48 18 48 7 32 7Z"/>
+    <path fill="none" stroke="#66577c" stroke-width="4" d="M24 42Q32 47 40 42M27 50Q32 53 37 50"/>
+    <ellipse cx="32" cy="31" rx="9" ry="8" fill="#494059"/>
+    <g fill="#ff745b" stroke="#241e32" stroke-width="3">
+      <circle cx="22" cy="15" r="11"/>
+      <circle cx="42" cy="15" r="11"/>
+    </g>
+    <g fill="#241e32">
+      <circle cx="25" cy="13" r="5.6"/>
+      <circle cx="39" cy="13" r="5.6"/>
+    </g>
+    <g fill="#fffdf2">
+      <circle cx="23" cy="11" r="2.5"/>
+      <circle cx="37" cy="11" r="2.5"/>
+    </g>
+    <g fill="#a1edff" fill-opacity=".66" stroke="#2a263b" stroke-width="2.8">
+      <g id="wing-left">
+        <path d="M25 28C19 28 2 36 3 46C4 56 15 54 21 46C25 41 28 31 25 28Z"/>
+        <path d="M9 46Q10 42 16 39" fill="none" stroke="#fff" stroke-width="3"/>
+      </g>
+      <g id="wing-right">
+        <path d="M39 28C45 28 62 36 61 46C60 56 49 54 43 46C39 41 36 31 39 28Z"/>
+        <path d="M55 46Q54 42 48 39" fill="none" stroke="#fff" stroke-width="3"/>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -2,6 +2,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
 import { METHODS, METHOD_ORDER, MAX_SCORE, tallyAll, isEstimated } from "./tally.js";
 import { barChart, roundsTable, matrixTable, runoffBar, sealSVG } from "./charts.js";
+import { initFly } from "./fly.js";
 
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 const app = document.getElementById("app");
@@ -973,5 +974,8 @@ function renderMethods() {
 
 fillTicker();
 initTooltip();
+initFly((on) => toast(on
+  ? "Fly mode engaged. Dingvote™ accepts no liability for the fly."
+  : "The fly has been escorted out. It did not vote."));
 window.addEventListener("hashchange", route);
 route();
