@@ -391,6 +391,11 @@ function renderCreated(id, code, title) {
     <a class="btn btn-primary" href="#/poll/${id}">Go to the poll →</a>`;
   document.getElementById("cp-share").onclick = () => copy(pollLink(id));
   document.getElementById("cp-admin").onclick = () => copy(adminLink(id, code), "Admin link copied. Guard it with your life (or a notes app).");
+  // The address already points at the poll, so the link alone won't fire hashchange.
+  app.querySelector(`a[href="#/poll/${id}"]`).onclick = (e) => {
+    e.preventDefault();
+    route();
+  };
 }
 
 // ---------- Poll page ----------
@@ -427,9 +432,6 @@ async function renderPoll(id, query) {
       <p>It was deleted, or never existed, or is hiding. Dingvote™ cannot tell which.</p><a class="btn" href="#/">All polls</a></div>`;
     return;
   }
-
-  const poll = state.poll;
-  const n = poll.options.length;
 
   app.innerHTML = `
     <div id="poll-head"></div>
@@ -472,10 +474,10 @@ async function renderPoll(id, query) {
     .subscribe();
   // Close-time watcher: flip the page when the poll auto-closes.
   const timer = setInterval(() => {
-    if (poll.closes_at && new Date(poll.closes_at) <= new Date() && voteForm.isShowingForm()) reload().catch(console.error);
+    const p = state.poll;
+    if (p?.closes_at && new Date(p.closes_at) <= new Date() && voteForm.isShowingForm()) reload().catch(console.error);
   }, 15000);
   cleanup.push(() => sb.removeChannel(channel), () => clearInterval(timer), () => clearTimeout(pending));
-  void n;
 }
 
 function renderHead(state) {
@@ -613,7 +615,6 @@ function ballotWidget(container, method, options) {
 
 function renderVote(state, { reload }) {
   const box = document.getElementById("poll-vote");
-  const poll = state.poll;
   let widget = null;
   let showingForm = false;
 
@@ -623,7 +624,7 @@ function renderVote(state, { reload }) {
   };
 
   function draw() {
-    const open = pollIsOpen(poll);
+    const open = pollIsOpen(state.poll);
     showingForm = open;
     if (!open) {
       box.innerHTML = `<div class="notice">🔒 This poll is closed. The people have spoken${state.votes.length ? "" : " (silently, by not voting)"}.</div>`;
@@ -633,7 +634,7 @@ function renderVote(state, { reload }) {
     box.innerHTML = `
       <form class="card" id="vote-form" autocomplete="off">
         <h2>Cast your ballot</h2>
-        <p class="card-sub">${esc(METHODS[poll.method].blurb)}</p>
+        <p class="card-sub">${esc(METHODS[state.poll.method].blurb)}</p>
         <div class="field" style="max-width:360px">
           <label for="voter">Your name</label>
           <input type="text" id="voter" maxlength="60" required placeholder="So we know who to blame" value="${esc(store.name)}">
@@ -643,7 +644,7 @@ function renderVote(state, { reload }) {
         <div id="vote-err"></div>
         <button class="btn btn-primary" type="submit" id="vote-btn">Submit ballot</button>
       </form>`;
-    widget = ballotWidget(document.getElementById("ballot"), poll.method, poll.options);
+    widget = ballotWidget(document.getElementById("ballot"), state.poll.method, state.poll.options);
     const nameEl = document.getElementById("voter");
     const note = document.getElementById("voter-note");
     const btn = document.getElementById("vote-btn");
@@ -679,7 +680,7 @@ function renderVote(state, { reload }) {
       }
       btn.disabled = true;
       const wasUpdate = !!findVote(name);
-      const { error } = await sb.rpc("cast_vote", { p_poll_id: poll.id, p_name: name, p_ballot: ballot });
+      const { error } = await sb.rpc("cast_vote", { p_poll_id: state.poll.id, p_name: name, p_ballot: ballot });
       btn.disabled = false;
       if (error) return (err.innerHTML = `<div class="notice err">${esc(errMsg(error))}</div>`);
       store.name = name;
@@ -696,7 +697,7 @@ function renderVote(state, { reload }) {
   draw();
   return {
     refresh() {
-      const open = pollIsOpen(poll);
+      const open = pollIsOpen(state.poll);
       // Don't wipe someone's half-filled ballot on a live update; only redraw on open/close change.
       if (open !== showingForm) draw();
       else if (open) {
@@ -768,6 +769,7 @@ function methodDetail(key, t, poll, total) {
       format: (v) => `${fmt(v)}★`,
       tip: (i, v) => `${options[i]}: ${fmt(v)} total stars${t.finalists.includes(i) ? " (finalist)" : ""}`,
     });
+    if (t.finalistTie) body += `<p class="tiny" style="margin-top:8px">⚖️ Several options tied for a finalist spot. Dingvote™ broke the tie by most 5★ ratings, then by list order.</p>`;
     if (t.runoff) body += `<h3 style="margin-top:18px">Automatic runoff</h3>` + runoffBar(t.runoff, options);
   } else if (key === "irv") {
     body = roundsTable(t.rounds, options, t.winners);

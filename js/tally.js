@@ -265,9 +265,13 @@ export function tallyScore(norms, n) {
 
 export function tallySTAR(norms, n) {
   const { totals } = tallyScore(norms, n);
-  const order = [...Array(n).keys()].sort((a, b) => totals[b] - totals[a] || a - b);
+  // Finalist ties: more 5-star ratings first, then option order.
+  const fives = new Array(n).fill(0);
+  norms.forEach((x) => x.scores.forEach((s, i) => s === MAX_SCORE && fives[i]++));
+  const order = [...Array(n).keys()].sort((a, b) => totals[b] - totals[a] || fives[b] - fives[a] || a - b);
   if (!sum(totals) || n < 2) return { counts: totals, winners: [], finalists: [], runoff: null, metric: "total stars" };
   const [a, b] = order;
+  const finalistTie = n > 2 && totals[order[2]] === totals[b];
   let prefA = 0,
     prefB = 0,
     equal = 0;
@@ -280,7 +284,7 @@ export function tallySTAR(norms, n) {
   if (prefA !== prefB) winners = [prefA > prefB ? a : b];
   else if (totals[a] !== totals[b]) winners = [totals[a] > totals[b] ? a : b];
   else winners = [a, b];
-  return { counts: totals, winners, finalists: [a, b], runoff: { a, b, prefA, prefB, equal }, metric: "total stars" };
+  return { counts: totals, winners, finalists: [a, b], finalistTie, runoff: { a, b, prefA, prefB, equal }, metric: "total stars" };
 }
 
 const TALLIES = {

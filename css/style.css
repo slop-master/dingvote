@@ -99,6 +99,10 @@ small, .muted { color: var(--text-2); }
 .topbar nav a:not(.btn) { color: var(--text-2); text-decoration: none; font-weight: 500; }
 .topbar nav a:not(.btn):hover { color: var(--text); }
 @media (max-width: 720px) { .brand-tag { display: none; } .topbar nav { gap: 10px; } }
+@media (max-width: 480px) {
+  .topbar { gap: 8px; padding: 10px 12px; }
+  .topbar nav a[href="#/"]:not(.btn) { display: none; }
+}
 
 .ticker {
   background: var(--brand);
@@ -143,6 +147,7 @@ main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 28px cl
   cursor: pointer;
   text-decoration: none;
   transition: transform .05s, background .15s;
+  white-space: nowrap;
 }
 .btn:hover { background: var(--surface-2); }
 .btn:active { transform: translateY(1px); }
